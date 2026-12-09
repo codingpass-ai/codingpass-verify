@@ -29,20 +29,20 @@ You can also download the zip from Releases, unzip it and load it the same way.
 
 ## Usage
 
-1. Pick **Claude / OpenAI / Gemini / 国产模型 (Chinese models)** at the top.
+1. Pick **Claude / OpenAI / Gemini / Chinese models** at the top.
 2. Enter the relay's base URL, your API key and the model.
    - The model box filters as you type, and accepts custom names.
-   - "从中转站获取模型列表" (fetch model list) lists the models the relay actually serves at the top.
+   - "Fetch model list" lists the models the relay actually serves at the top.
    - On the Chinese-models page, pick the vendor and model first; if the relay uses its own name for that model, enter it in the optional relay-model-name field.
 3. Choose the depth: quick (about 15–30 s), standard (about 30–75 s, recommended) or full (every check).
 4. Long-context checks (Claude / OpenAI) are off by default. When enabled they run at full depth, and the description shows an input-cost estimate for the selected model, paid with your key.
 5. The first time you check a relay, Chrome asks for access to **that one site only**.
 
-The report gives a verdict (no dilution found / suspected / clearly diluted / invalid run), per-check results (expand any row for the raw fields), the problems found, and usage statistics. "复制 JSON" (Copy JSON) exports the full report.
+The report gives a verdict (no dilution found / suspected / clearly diluted / invalid run), per-check results (expand any row for the raw fields), the problems found, and usage statistics. "Copy JSON" exports the full report.
 
-Results are saved only in your browser (`chrome.storage.local`, up to 200 reports, key stored masked). Each checker page lists its recent results, and the history page shows them all with delete and clear. Form fields are remembered locally; the key is stored only if you tick "记住 Key" (remember key).
+Results are saved only in your browser (`chrome.storage.local`, up to 200 reports, key stored masked). Each checker page lists its recent results, and the history page shows them all with delete and clear. Form fields are remembered locally; the key is stored only if you tick "Remember key".
 
-The interface is in Chinese.
+The interface is available in Chinese and English — use the 中文 / EN switch at the top right. On first launch it follows your browser language, and it remembers your choice.
 
 ## Checks
 

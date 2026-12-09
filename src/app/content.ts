@@ -3,6 +3,7 @@
 // adapted to an extension that runs entirely in the user's browser.
 
 import type { Protocol } from "../core/types";
+import { pick } from "../i18n";
 import { code, h } from "./dom";
 
 type Nodes = Array<Node | string>;
@@ -38,7 +39,7 @@ export interface PageContent {
   faq?: { toggle: boolean; items: FaqItem[]; more?: Nodes };
 }
 
-export const CONTENT: Record<Protocol, PageContent> = {
+const CONTENT_ZH: Record<Protocol, PageContent> = {
   anthropic: {
     title: "这家 Claude API 中转站，是真原生吗？",
     capsule: [
@@ -319,3 +320,290 @@ export const CONTENT: Record<Protocol, PageContent> = {
     },
   },
 };
+
+const CONTENT_EN: Record<Protocol, PageContent> = {
+  anthropic: {
+    title: "Is this Claude API relay the real thing?",
+    capsule: [
+      b("CodingPass"),
+      " uses Claude's ",
+      b("thinking signature check"),
+      " (signed by Anthropic's servers; a relay can't fake it) plus 10 supporting checks to tell, ",
+      b("in about a minute"),
+      ", whether a relay passes Claude through for real or swaps in a stand-in such as Kiro, Amazon Q or Bedrock. Free, and it runs entirely in your own browser.",
+    ],
+    modelHint: "Click to see preset models; you can also type a relay's custom Claude model name.",
+    notice: {
+      title: "Claude Fable 5.2 checks are live",
+      body: "Fable 5.2 is supported, along with Fable 5.1, Fable 5, Opus 5.5, Opus 5, Sonnet 5.5 and Haiku 5.5. Covers thinking signatures, tool use, token usage, and standard plus 1M extreme long-context probes, so you can verify a relay really serves the latest Claude models.",
+      cta: "Check Fable 5.2 now",
+      model: "claude-fable-5-2",
+    },
+    features: [
+      {
+        title: "Signature-level authenticity ⭐",
+        body: ["Uses the server-side ", code("signature"), " field returned with Claude's thinking block — a relay running another model ", b("can't produce it"), ". This is the strongest signal."],
+      },
+      {
+        title: "Field-level spec check",
+        body: ["Checks ", code("input_tokens"), ", ", code("tool_use"), " IDs, the SSE event sequence and stream / non-stream consistency field by field against the official Anthropic API spec."],
+      },
+      {
+        title: "History stays on your computer",
+        body: ["Every run is saved to local history in your browser — review it or copy the JSON any time. ", b("Nothing is uploaded"), "."],
+      },
+    ],
+    faq: {
+      toggle: true,
+      items: [
+        {
+          q: ["What is the thinking signature, and why is it the gold standard?"],
+          a: [
+            [
+              "When Claude thinks through a problem, ",
+              b("Anthropic's servers stamp it with a cryptographic \"fingerprint\""),
+              " — like an official seal on a parcel. Only Anthropic can make that seal, so a relay can't forge it. The extension checks for the seal: if the reply has no seal or a wrong one, it is ",
+              b("not real Claude"),
+              " — you may be getting a cheaper model.",
+            ],
+          ],
+          dev: [
+            [
+              "With thinking enabled, Claude returns a ",
+              code("signature"),
+              " field — a ",
+              b("server-generated artifact"),
+              ", usually a few hundred to two thousand characters. Anthropic's servers generate it, so ",
+              b("a relay that swapped the model can't return one"),
+              ". The extension weighs this check at 25%, verifying that a signature is returned and its length is plausible (it does not verify it cryptographically). No signature, or an abnormal one, means it is not genuine Claude.",
+            ],
+          ],
+        },
+        {
+          q: ["How do I pick a Claude relay? Which signals mean it's reliable?"],
+          a: [
+            [
+              "Three quick steps: ① run one check — ",
+              b("85 or above"),
+              " is usually fine, and 100 usually means a 1:1 pass-through of the official API; ② look for ",
+              b("red \"Critical\" items"),
+              " in the report — if there are any, it may be swapping models, so switch providers; ③ check again on other days — relays that ",
+              b("score high consistently in your history"),
+              " are more trustworthy. Cheap relays are often watered down; the score matters more than the price.",
+            ],
+          ],
+          dev: [
+            [
+              "Look at four things: ① run full depth and see whether the thinking signature scores 100; ② check usage for foreign traces (e.g. ",
+              code("usage_source: anthropic"),
+              " in an OpenAI response means a wrapper); ③ compare input_tokens for the same prompt streamed vs non-streamed — they should be within 20%; ④ check message IDs follow the ",
+              code("msg_"),
+              " / ",
+              code("toolu_"),
+              " / ",
+              code("srvtoolu_"),
+              " prefixes — UUID-style IDs are a common sign of forgery.",
+            ],
+          ],
+        },
+        {
+          q: ["How do I catch Kiro / Amazon Q posing as Claude?"],
+          a: [
+            [
+              "Some relays actually run Amazon's \"repackaged Claude\" (sold as Kiro or Amazon Q). Amazon's version ",
+              b("drops Claude's thinking fingerprint"),
+              " because it goes through a simplified interface. The extension sees no Anthropic seal and immediately concludes it is ",
+              b("not real Claude"),
+              ". In short, something a relay ",
+              b("cannot forge"),
+              " becomes the lie detector.",
+            ],
+          ],
+          dev: [
+            [
+              "Kiro and Amazon Q are Amazon's Claude stand-in gateways on AWS Bedrock's simplified interface, and responses ",
+              b("carry no thinking signature"),
+              ". The thinking-signature check scores 0, its 25% weight drops out, and the verdict is capped at \"suspected\" or \"clearly diluted\". If the self-introduction mentions Amazon Q / AWS / Bedrock / Kiro, that is also flagged as critical. The same applies to other Bedrock-routed relays.",
+            ],
+          ],
+        },
+        {
+          q: ["Does the extension record my API key?"],
+          a: [
+            [
+              b("It never uploads it"),
+              ". Requests go straight from your browser to the relay, not through any third-party server. The key is used only for this run; it is stored in this computer's browser only if you tick \"Remember key\". Records show a masked version (like sk-y7xU••••••0h). The code is open source, so you can audit it.",
+            ],
+          ],
+          dev: [
+            [
+              "No. The extension page calls the relay directly with ",
+              code("fetch"),
+              ", and only asks for access to the one site you entered (",
+              code("optional_host_permissions"),
+              "). The key stays in memory by default; with \"Remember key\" it goes to ",
+              code("chrome.storage.local"),
+              ". History stores only the masked key (first 6 + last 2 characters). Full source is AGPL-3.0.",
+            ],
+          ],
+        },
+      ],
+    },
+  },
+
+  openai: {
+    title: "OpenAI / GPT relay check",
+    capsule: [
+      b("CodingPass"),
+      " runs 8 Chat Completions protocol checks plus ",
+      b("usage-field backend fingerprinting"),
+      " to tell, ",
+      b("in about a minute"),
+      ", whether a relay passes GPT through for real or secretly forwards requests to a Claude / Gemini backend dressed up as OpenAI responses. Free, and it runs entirely in your own browser.",
+    ],
+    notice: {
+      title: "GPT‑6.2 Astra and GPT‑6.2 Sol checks are live",
+      body: "GPT‑6.2 Astra and GPT‑6.2 Sol are supported, covering responses, tool calls, structured output, stream consistency and token usage, with optional standard and extreme long-context checks. GPT‑6 function calling automatically goes through the Responses API; GPT‑6 Astra and the rest of the GPT‑6 family remain supported.",
+      cta: "Check GPT‑6.2 now",
+      model: "gpt-6.2-astra",
+    },
+    tier: {
+      title: "Behavior / protocol-level check",
+      body: ["This check can't reliably tell a premium model from a cheaper one in disguise. It tests whether the relay follows the OpenAI Chat Completions spec, whether capabilities are intact, and whether usage matches the official response shape."],
+    },
+    features: [
+      { title: "Chat Completions", body: ["Verifies ", code("chatcmpl-"), ", ", code("chat.completion"), ", choices, finish_reason, usage and the rest of the official response structure."] },
+      { title: "Capabilities intact", body: ["Probes tool calls and JSON schema to catch relays that reduce the OpenAI protocol to a plain-text interface."] },
+      { title: "Field differences", body: ["Records stream / non-stream consistency and the usage structure to spot common wrappers and protocol-adapter problems."] },
+    ],
+    faq: {
+      toggle: false,
+      items: [
+        {
+          q: ["I'm paying for GPT — how do I know the relay didn't swap in a cheaper model?"],
+          a: [
+            ["Look for fields that give it away. Official OpenAI responses contain only three token counters; if a relay quietly sends your request to a Claude backend and rewraps it as OpenAI, Anthropic's fields often leak through. When the extension finds such a field it flags a \"Critical\" problem and the verdict becomes \"clearly diluted\"."],
+            [h("span", { class: "muted small" }, "In short: genuine GPT answers in OpenAI's own format; a lazy wrapper often shows traces of the other vendor.")],
+          ],
+        },
+        {
+          q: ["I scored 75 — why is the verdict still \"suspected dilution\"?"],
+          a: [
+            ["The score is only one dimension. The extension also looks for critical problems: even above the passing line, a single critical problem (like the leaked fields above) means the verdict can't be \"no dilution found\"."],
+            ["Usually this means the API works and returns answers, but it may not be the model you think. For casual chat it may not matter; for coding or serious work, switch providers."],
+          ],
+        },
+        {
+          q: ["This key finds no GPT models — is the relay down?"],
+          a: [
+            ["Probably not. More likely ", b("this key doesn't include GPT models"), ". Many relays sell models by vendor — some customers buy Claude plans, others Gemini — and models you didn't buy won't work."],
+            ["Click \"Fetch model list\" next to the model field. The extension checks which models this key can use; if there are no GPT models, it tells you how many Claude / Gemini / Chinese models it can use instead, so you can check them on the right page."],
+          ],
+        },
+        {
+          q: ["Why can't the OpenAI check \"guarantee\" authenticity like the Claude one?"],
+          a: [
+            ["Because OpenAI doesn't put a signature-grade anti-forgery mark in its responses. Claude has a server-side ", b("thinking signature"), " that a relay can't produce after swapping the model, so the Claude check can be very definite."],
+            ["For OpenAI the check can only use indirect clues — does it behave like GPT, are the fields right, are capabilities complete — so it works at the \"", b("behavior / protocol level"), "\". It can tell you \"looks normal\" or \"looks suspicious\", but not prove it 100%. For a definite answer, check the same relay with a Claude model."],
+          ],
+        },
+      ],
+    },
+  },
+
+  gemini: {
+    title: "Gemini API relay check",
+    capsule: [
+      b("CodingPass"),
+      " probes Gemini relays over the OpenAI-compatible protocol (",
+      code("POST /chat/completions"),
+      ") with ",
+      b("7 checks"),
+      " covering protocol compliance, function calling, structured output, stream consistency and usage fields, with special handling for Gemini 3 / 4 ",
+      b("thinking-by-default"),
+      " models. Free, and it runs entirely in your own browser.",
+    ],
+    notice: {
+      title: "Gemini 4 Neon and Hydrogen checks are live",
+      body: "Gemini 4 Neon and Hydrogen are supported, covering responses, function calls, structured output, stream consistency and token usage, with thinking models handled: probes leave room for thinking, so you can check a relay really serves the latest Gemini models.",
+      cta: "Check Neon now",
+      model: "gemini-4-neon",
+    },
+    tier: {
+      title: "Protocol-level check",
+      body: [
+        "This check verifies a Gemini relay's OpenAI-compatible implementation and does not provide cryptographic proof of the model. Google's official OpenAI-compatible endpoint is ",
+        code("https://generativelanguage.googleapis.com/v1beta/openai"),
+        "; third-party relays usually expose the same protocol at ",
+        code("/v1"),
+        ".",
+      ],
+    },
+    features: [
+      { title: "OpenAI-compatible protocol", body: ["Everything goes through ", code("POST /chat/completions"), ", covering Google's official ", code("/v1beta/openai"), " and the ", code("/v1"), " endpoint of most third-party relays."] },
+      { title: "Key capabilities", body: ["Probes tool calls, strict JSON schema mode and stream / non-stream consistency to catch relays with missing capabilities or dropped parameters."] },
+      { title: "Usage fields", body: ["Checks that ", code("usage.prompt_tokens / completion_tokens / total_tokens"), " are consistent and that streaming ", code("include_usage"), " is passed through honestly."] },
+    ],
+    faq: {
+      toggle: false,
+      items: [
+        {
+          q: ["Why do Gemini API relays often return model_not_found?"],
+          a: [
+            [
+              "Three possibilities: ① the relay only proxies some Gemini models (many only have the 3.x / 4 preview series, not 2.5); ② spelling differences (",
+              code("gemini-2.5-flash"),
+              " vs ",
+              code("models/gemini-2.5-flash"),
+              "); ③ the model was retired. Before a run the extension sends a tiny preflight request and tells you right away if the model is unavailable; you can also click \"Fetch model list\" to see what the relay actually has.",
+            ],
+          ],
+        },
+        {
+          q: ["What max_completion_tokens should I use for Gemini 3 / 4?"],
+          a: [["You don't need to set it; the extension handles it. Gemini 3 / 4 think by default and spend dozens of reasoning tokens before writing text; if the cap is too small (< 32), thinking fills it and the response is an empty string with finish_reason=length. Every probe leaves enough room."]],
+        },
+        {
+          q: ["Why not support Gemini's native ", code("/v1beta/models/X:generateContent"), " path?"],
+          a: [["Almost all third-party Gemini relays expose only the OpenAI-compatible protocol, and Google also offers an OpenAI-compatible endpoint at ", code("/v1beta/openai"), ". Maintaining two separate sets of checks is costly and a translation layer can distort results, so the focus is on doing the OpenAI-compatible path well."]],
+        },
+        {
+          q: ["Can I check Google's official Gemini API with it?"],
+          a: [["Yes. Use ", code("https://generativelanguage.googleapis.com/v1beta/openai"), " as the base URL and an ", code("AIza..."), " key from Google AI Studio. The official endpoint should pass all 7 checks, which makes it a baseline to compare relays against."]],
+        },
+      ],
+    },
+  },
+
+  domestic: {
+    title: "Chinese-model relay check",
+    capsule: [
+      "Supports ",
+      b("DeepSeek"),
+      ", ",
+      b("Kimi"),
+      ", ",
+      b("Zhipu GLM"),
+      " and ",
+      b("MiniMax"),
+      ". Uses the OpenAI-compatible protocol (",
+      code("POST /chat/completions"),
+      ") to check whether a relay ",
+      b("swaps in another vendor's model"),
+      ", ",
+      b("fakes usage"),
+      " or ",
+      b("truncates streams"),
+      ". Free, and it runs entirely in your own browser.",
+    ],
+    tier: {
+      title: "Protocol-level check",
+      body: ["Catches another vendor's model behind the name, faked usage and non-compliant APIs; can't reliably tell models from the same vendor apart (e.g. flash served as pro). It does not provide cryptographic proof of the model."],
+    },
+  },
+};
+
+/** Page content in the current UI language. */
+export function getContent(p: Protocol): PageContent {
+  return pick(CONTENT_ZH[p], CONTENT_EN[p]);
+}

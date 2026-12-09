@@ -26,16 +26,18 @@
           <a href="#domestic" data-route="domestic">国产模型</a>
           <a href="#history" data-route="history">检测历史</a>
         </nav>
-        <a class="nav-running" id="nav-running" href="#running" hidden><span class="dot"></span>检测进行中</a>
+        <div class="header-right">
+          <a class="nav-running" id="nav-running" href="#running" hidden><span class="dot"></span><span>检测进行中</span></a>
+          <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language / 语言">
+            <button type="button" data-lang="zh">中文</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
       </div>
     </header>
     <main class="container" id="view"></main>
     <footer class="site-footer">
-      <p>
-        检测逻辑基于开源项目
-        <a href="https://github.com/canarybyte/veridrop" target="_blank" rel="noopener noreferrer">Veridrop</a>（canarybyte/veridrop，AGPL-3.0）改写，页面布局参照
-        <a href="https://veridrop.app" target="_blank" rel="noopener noreferrer">veridrop.app</a>。本插件同样以 AGPL-3.0 开源。
-      </p>
+      <p id="footer-text"></p>
     </footer>
     <script src="app.js"></script>
   </body>

@@ -2,6 +2,7 @@
 // with a full-width dropdown that lists every option when opened, filters as
 // you type, groups options, and supports ↑ ↓ Enter Esc.
 
+import { tr } from "../i18n";
 import { h } from "./dom";
 
 export interface ComboGroup {
@@ -36,7 +37,7 @@ export function combo(opts: { id: string; value: string; placeholder: string; gr
     "aria-expanded": "false",
     "aria-autocomplete": "list",
   });
-  const toggle = h("button", { type: "button", class: "combo-toggle", tabindex: "-1", "aria-label": "展开模型列表", html: CHEVRON });
+  const toggle = h("button", { type: "button", class: "combo-toggle", tabindex: "-1", "aria-label": tr("展开模型列表", "Show model list"), html: CHEVRON });
   const list = h("div", { class: "combo-list", role: "listbox", hidden: true });
   const el = h("div", { class: "combo" }, h("div", { class: "combo-box" }, input, toggle), list);
 
@@ -80,7 +81,7 @@ export function combo(opts: { id: string; value: string; placeholder: string; gr
     }
     if (!visible.length) {
       const typed = input.value.trim();
-      nodes.push(h("div", { class: "combo-empty" }, typed ? `列表里没有「${typed}」，会直接按这个名字检测` : "没有可选的模型"));
+      nodes.push(h("div", { class: "combo-empty" }, typed ? tr(`列表里没有「${typed}」，会直接按这个名字检测`, `"${typed}" isn't in the list; it will be checked under this name`) : tr("没有可选的模型", "No models to choose from")));
     }
     list.replaceChildren(...nodes);
   }

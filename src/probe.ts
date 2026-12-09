@@ -2,6 +2,7 @@
 // answers at all. Ported from Veridrop web/probe.py (AGPL-3.0).
 
 import { ApiError, getText } from "./core/http";
+import { tr } from "./i18n";
 import type { Protocol } from "./core/types";
 import { errorMessage, isObject } from "./core/util";
 import { PROTOCOLS } from "./protocols";
@@ -81,7 +82,7 @@ export async function listModels(baseUrl: string, apiKey: string): Promise<Model
     try {
       last = await getText(url, headers, { timeoutS: PROBE_TIMEOUT_S });
     } catch (e) {
-      return fail(`网络错误：${errorMessage(e)}`);
+      return fail(`${tr("网络错误：", "Network error: ")}${errorMessage(e)}`);
     }
     if (last.status < 400) {
       try {
@@ -94,10 +95,10 @@ export async function listModels(baseUrl: string, apiKey: string): Promise<Model
     if (![403, 404, 405].includes(last.status)) break;
   }
   if (payload === undefined) {
-    if (!last) return fail("请求失败");
-    if (last.status === 401 || last.status === 403) return fail(`鉴权失败 (HTTP ${last.status})：${last.text.slice(0, 160)}`);
-    if (last.status === 404) return { ...fail("该中转站不提供 /models 列表，请手动填写模型名"), ok: true };
-    return fail(last.status >= 400 ? `HTTP ${last.status}：${last.text.slice(0, 160)}` : "响应不是有效 JSON");
+    if (!last) return fail(tr("请求失败", "Request failed"));
+    if (last.status === 401 || last.status === 403) return fail(`${tr("鉴权失败", "Authentication failed")} (HTTP ${last.status}): ${last.text.slice(0, 160)}`);
+    if (last.status === 404) return { ...fail(tr("该中转站不提供 /models 列表，请手动填写模型名", "This relay has no /models list; type the model name yourself")), ok: true };
+    return fail(last.status >= 400 ? `HTTP ${last.status}: ${last.text.slice(0, 160)}` : tr("响应不是有效 JSON", "The response is not valid JSON"));
   }
   const ids = extractModelIds(payload);
   const by = emptyBuckets();
@@ -127,7 +128,7 @@ export async function preflight(
     return null;
   } catch (e) {
     if (e instanceof Error && e.name === "AbortError") throw e;
-    if (e instanceof ApiError) return `HTTP ${e.status}：${e.body.slice(0, 280)}`;
+    if (e instanceof ApiError) return `HTTP ${e.status}: ${e.body.slice(0, 280)}`;
     return errorMessage(e);
   }
 }
