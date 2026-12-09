@@ -11,6 +11,10 @@
 
 所有请求都从你的浏览器直接发到中转站，API Key 不经过任何第三方服务器，检测结果也不会上传。
 
+| 检测页 | 检测报告 |
+|---|---|
+| ![Claude 检测页](docs/screenshot-form.png) | ![检测报告：分数圆环和逐项结果](docs/screenshot-report.png) |
+
 ## 安装
 
 ```bash

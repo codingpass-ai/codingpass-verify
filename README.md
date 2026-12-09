@@ -11,6 +11,10 @@ Checks whether an AI API relay (a third-party proxy reselling access to Claude, 
 
 Every request goes straight from your browser to the relay. Your API key never passes through a third-party server, and results are never uploaded.
 
+| Checker page | Report |
+|---|---|
+| ![Claude checker page](docs/screenshot-form.png) | ![Report: score ring and per-check results](docs/screenshot-report.png) |
+
 ## Install
 
 ```bash
