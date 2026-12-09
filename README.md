@@ -13,7 +13,7 @@ Every request goes straight from your browser to the relay. Your API key never p
 
 | Checker page | Report |
 |---|---|
-| ![Claude checker page](docs/screenshot-form.png) | ![Report: score ring and per-check results](docs/screenshot-report.png) |
+| ![Claude checker page](docs/screenshot-form-en.png) | ![Report: score ring and per-check results](docs/screenshot-report.png) |
 
 ## Install
 
