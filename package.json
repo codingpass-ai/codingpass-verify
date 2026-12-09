@@ -1,6 +1,6 @@
 {
   "name": "codingpass-relay-check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "CodingPass 中转站检测 — Chrome extension that checks AI API relays (Claude / OpenAI / Gemini) locally in the browser",
   "license": "AGPL-3.0-or-later",
