@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { listModels, preflight } from "../src/probe";
 import { assessDilution, runDetection, type RunInput } from "../src/run";
 import { makeRelayFetch, type RelayOptions } from "./mockRelay";
+import { setLang } from "../src/i18n";
+
+// Assertions below match the Chinese labels; the UI itself defaults to English.
+setLang("zh");
 
 function install(opts: RelayOptions = {}) {
   const relay = makeRelayFetch(opts);

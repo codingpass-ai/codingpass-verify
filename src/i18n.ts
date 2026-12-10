@@ -2,7 +2,7 @@
 
 export type Lang = "zh" | "en";
 
-let current: Lang = "zh";
+let current: Lang = "en";
 
 export function lang(): Lang {
   return current;

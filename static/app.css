@@ -1147,37 +1147,21 @@ pre {
 .faq-header h2 {
   margin: 0;
 }
-.faq-mode-toggle {
+.faq-mode-tag {
   display: inline-flex;
   background: var(--bg-soft);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 3px;
 }
-.faq-mode-btn {
-  background: transparent;
-  border: none;
+.faq-mode-tag span {
   padding: 6px 14px;
   border-radius: 6px;
   font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--muted);
-  font-family: inherit;
-  transition: background 0.15s, color 0.15s;
-}
-.faq-mode-btn:hover {
-  color: var(--text);
-}
-.faq-mode-active {
   background: var(--bg);
   color: var(--text);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-.faq[data-mode="layperson"] [data-mode="developer"],
-.faq[data-mode="developer"] [data-mode="layperson"] {
-  display: none;
 }
 .faq-item {
   background: var(--bg);

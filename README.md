@@ -42,7 +42,7 @@ The report gives a verdict (no dilution found / suspected / clearly diluted / in
 
 Results are saved only in your browser (`chrome.storage.local`, up to 200 reports, key stored masked). Each checker page lists its recent results, and the history page shows them all with delete and clear. Form fields are remembered locally; the key is stored only if you tick "Remember key".
 
-The interface is available in Chinese and English — use the 中文 / EN switch at the top right. On first launch it follows your browser language, and it remembers your choice.
+The interface is available in Chinese and English — use the 中文 / EN switch at the top right. It starts in English and remembers your choice once you switch.
 
 ## Checks
 
@@ -75,7 +75,7 @@ Code layout:
 
 ## Origin and license
 
-The detection logic is ported from the open-source project [Veridrop](https://github.com/canarybyte/veridrop) (AGPL-3.0), and the page layout follows [veridrop.app](https://veridrop.app). This project is likewise released under **AGPL-3.0-or-later**; anyone distributing it must make the source available.
+The detection logic, page copy and styles are ported from the open-source project [Veridrop](https://github.com/canarybyte/veridrop) (AGPL-3.0); the new-model notices and the Chinese-model checks are this project's own. This project is likewise released under **AGPL-3.0-or-later**; anyone distributing it must make the source available.
 
 Differences from upstream:
 

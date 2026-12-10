@@ -1,6 +1,8 @@
 // Page copy for the four detection pages: hero, "新模型支持" notice, tier box,
-// features row and FAQ. Structure follows veridrop.app's pages; wording is
-// adapted to an extension that runs entirely in the user's browser.
+// features row and FAQ. Copy and structure adapted from Veridrop's
+// web/templates and web/faq_data.py (AGPL-3.0), reworded for an extension that
+// runs entirely in the user's browser. The update notices and the 国产模型 page
+// are this project's own.
 
 import type { Protocol } from "../core/types";
 import { pick } from "../i18n";
@@ -23,9 +25,7 @@ export interface Feature {
 
 export interface FaqItem {
   q: Nodes;
-  /** Plain answer; for pages with the 通俗 / 开发者 toggle this is the 通俗 one. */
   a: Nodes[];
-  dev?: Nodes[];
 }
 
 export interface PageContent {
@@ -36,7 +36,12 @@ export interface PageContent {
   notice?: UpdateNotice;
   tier?: { title: string; body: Nodes };
   features?: Feature[];
-  faq?: { toggle: boolean; items: FaqItem[]; more?: Nodes };
+  faq?: {
+    /** Show the "通俗解释 / Plain" tag next to the FAQ heading. */
+    plainTag?: boolean;
+    items: FaqItem[];
+    more?: Nodes;
+  };
 }
 
 const CONTENT_ZH: Record<Protocol, PageContent> = {
@@ -52,9 +57,9 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
     ],
     modelHint: "点击可见预设模型；若中转站使用自定义 Claude 模型名，也可直接输入。",
     notice: {
-      title: "Claude Fable 5.2 检测已上线",
-      body: "已适配 Fable 5.2，并持续支持 Fable 5.1、Fable 5、Opus 5.5、Opus 5、Sonnet 5.5 和 Haiku 5.5；覆盖 thinking 签名、工具调用、Token 用量，以及深度与 1M 极限长上下文探针，可验证中转站是否真实透传最新 Claude 模型。",
-      cta: "立即检测 Fable 5.2",
+      title: "新增 Claude Fable 5.2",
+      body: "现在可以检测 Fable 5.2 了，Fable 5.1、Fable 5、Opus 5.5、Opus 5、Sonnet 5.5、Haiku 5.5 也都能测。每次检测会查 thinking 签名、工具调用和 Token 用量，还可以加跑标准或 1M 极限长上下文探针，看中转站给你的到底是不是最新的 Claude。",
+      cta: "测一下 Fable 5.2",
       model: "claude-fable-5-2",
     },
     features: [
@@ -72,7 +77,7 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
       },
     ],
     faq: {
-      toggle: true,
+      plainTag: true,
       items: [
         {
           q: ["thinking signature 是什么？为什么是真伪验证的金标准？"],
@@ -83,17 +88,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
               "（就像快递包裹外面贴的 Anthropic 官方封条）。这个封条只有 Anthropic 自己能盖出来，中转站想伪造也伪造不了。插件检测的就是这个封条——中转站给你的回复里没有封条 / 封条不对，那它就",
               b("不是真 Claude"),
               "，可能给你换成了别的便宜模型在跑。",
-            ],
-          ],
-          dev: [
-            [
-              "thinking signature 是 Claude 启用思考时，响应里 ",
-              code("signature"),
-              " 字段返回的",
-              b("服务端生成产物"),
-              "，通常几百到两千字符。它由 Anthropic 服务端生成，",
-              b("中转站换了模型就给不出来"),
-              "。插件把它作为 25% 权重的核心检测项，检查签名是否返回、长度是否正常（不做密码学验签）；返回不出签名或长度异常，即可判定为非真品 Claude。",
             ],
           ],
         },
@@ -110,19 +104,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
               "的更可信。便宜的中转站多半有水分，看分数比看价格重要。",
             ],
           ],
-          dev: [
-            [
-              "关键看 4 点：① 跑完整模式看 thinking signature 是否拿到 100 分；② 看 usage 字段有没有异源痕迹（例如 OpenAI 响应里出现 ",
-              code("usage_source: anthropic"),
-              " 说明被中转套壳）；③ 看 stream / non-stream 在同一 prompt 上的 input_tokens 差是否在 20% 以内；④ 看消息 id 是否符合 ",
-              code("msg_"),
-              " / ",
-              code("toolu_"),
-              " / ",
-              code("srvtoolu_"),
-              " 前缀规范，UUID 一类的 id 是中转站常见伪造手法。",
-            ],
-          ],
         },
         {
           q: ["Kiro / Amazon Q 假冒 Claude 怎么识破？"],
@@ -137,13 +118,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
               "当照妖镜，假冒货很快露馅。",
             ],
           ],
-          dev: [
-            [
-              "Kiro 和 Amazon Q 是 Amazon 的 Claude 替身网关，走 AWS Bedrock 的简化接口，响应里",
-              b("不返回 thinking signature"),
-              "。插件在思维签名一项判 0 分，25% 权重直接归零，结论被锁到「疑似 / 明显掺水」。身份自报里出现 Amazon Q / AWS / Bedrock / Kiro 也会被列为严重问题。同样适用于其他走 Bedrock 的中转站。",
-            ],
-          ],
         },
         {
           q: ["插件会记录我的 API key 吗？"],
@@ -151,17 +125,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
             [
               b("不会上传"),
               "。请求直接从你的浏览器发到中转站，不经过任何第三方服务器。Key 只在这一次检测里用；只有你勾选「记住 Key」，才会保存在这台电脑的浏览器里。检测记录里看到的也是打码版（像 sk-y7xU••••••0h）。代码开源，担心的话可以自己审计。",
-            ],
-          ],
-          dev: [
-            [
-              "不会。所有请求由扩展页面直接 ",
-              code("fetch"),
-              " 中转站，扩展只按需申请你填写的那一个站点的访问权限（",
-              code("optional_host_permissions"),
-              "）。Key 默认只在内存里；勾选「记住 Key」后存进 ",
-              code("chrome.storage.local"),
-              "。检测记录只存打码后的 key（前 6 位 + 后 2 位）。完整代码 AGPL-3.0 开源。",
             ],
           ],
         },
@@ -180,9 +143,9 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
       "识别中转站是真透传 GPT，还是把请求偷偷转给 Claude / Gemini 后端再伪装成 OpenAI 响应。免费，全程在你自己的浏览器里运行。",
     ],
     notice: {
-      title: "GPT‑6.2 Astra 与 GPT‑6.2 Sol 检测已上线",
-      body: "已支持 GPT‑6.2 Astra 与 GPT‑6.2 Sol 检测，覆盖接口响应、工具调用、结构化输出、流式一致性与 Token 用量检查，并提供可选的标准与极限长上下文检测。GPT‑6 系列的函数调用会自动改走 Responses API；GPT‑6 Astra 等 GPT‑6 系列模型继续支持。",
-      cta: "立即检测 GPT‑6.2",
+      title: "新增 GPT‑6.2 Astra / Sol",
+      body: "GPT‑6.2 Astra 和 GPT‑6.2 Sol 现在都能测，检查接口返回、工具调用、结构化输出、流式与非流式是否一致和 Token 用量，长上下文检测可按需开启（标准或极限）。如果中转站要求 GPT‑6 系列的函数调用走 Responses API，插件会自动切过去测。GPT‑6 Astra 等老型号照常支持。",
+      cta: "测一下 GPT‑6.2",
       model: "gpt-6.2-astra",
     },
     tier: {
@@ -195,7 +158,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
       { title: "字段差异", body: ["记录 stream / non-stream 一致性与 usage 字段结构，识别常见包装层和协议适配异常。"] },
     ],
     faq: {
-      toggle: false,
       items: [
         {
           q: ["我花钱买的是 GPT，怎么知道中转站没偷偷换成更便宜的模型？"],
@@ -242,9 +204,9 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
       " 模型的特殊处理。免费，全程在你自己的浏览器里运行。",
     ],
     notice: {
-      title: "Gemini 4 Neon 与 Hydrogen 检测已上线",
-      body: "已支持 Gemini 4 Neon 与 Hydrogen 检测，覆盖接口响应、函数调用、结构化输出、流式一致性与 Token 用量检查，并适配思考模型：探针预留思考额度，帮助你检查中转站是否真实透传最新 Gemini 模型。",
-      cta: "立即检测 Neon",
+      title: "新增 Gemini 4 Neon / Hydrogen",
+      body: "Gemini 4 Neon 和 Hydrogen 现在都能测，检查接口返回、函数调用、结构化输出、流式一致性和 Token 用量。思考模型回答前会先用掉一部分 Token，探针为此留了余量，不会因为回答被截断而误判。",
+      cta: "测一下 Neon",
       model: "gemini-4-neon",
     },
     tier: {
@@ -263,7 +225,6 @@ const CONTENT_ZH: Record<Protocol, PageContent> = {
       { title: "用量字段", body: ["检查 ", code("usage.prompt_tokens / completion_tokens / total_tokens"), " 自洽性，以及流式 ", code("include_usage"), " 是否被中转站如实透传。"] },
     ],
     faq: {
-      toggle: false,
       items: [
         {
           q: ["为什么 Gemini API 中转站经常 model_not_found？"],
@@ -334,9 +295,9 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
     ],
     modelHint: "Click to see preset models; you can also type a relay's custom Claude model name.",
     notice: {
-      title: "Claude Fable 5.2 checks are live",
-      body: "Fable 5.2 is supported, along with Fable 5.1, Fable 5, Opus 5.5, Opus 5, Sonnet 5.5 and Haiku 5.5. Covers thinking signatures, tool use, token usage, and standard plus 1M extreme long-context probes, so you can verify a relay really serves the latest Claude models.",
-      cta: "Check Fable 5.2 now",
+      title: "Now checking Claude Fable 5.2",
+      body: "You can now check Fable 5.2, as well as Fable 5.1, Fable 5, Opus 5.5, Opus 5, Sonnet 5.5 and Haiku 5.5. Each run looks at the thinking signature, tool use and token usage, and can add a standard or 1M-token long-context probe, so you can tell whether a relay is really serving the latest Claude.",
+      cta: "Check Fable 5.2",
       model: "claude-fable-5-2",
     },
     features: [
@@ -354,7 +315,7 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
       },
     ],
     faq: {
-      toggle: true,
+      plainTag: true,
       items: [
         {
           q: ["What is the thinking signature, and why is it the gold standard?"],
@@ -365,17 +326,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
               " — like an official seal on a parcel. Only Anthropic can make that seal, so a relay can't forge it. The extension checks for the seal: if the reply has no seal or a wrong one, it is ",
               b("not real Claude"),
               " — you may be getting a cheaper model.",
-            ],
-          ],
-          dev: [
-            [
-              "With thinking enabled, Claude returns a ",
-              code("signature"),
-              " field — a ",
-              b("server-generated artifact"),
-              ", usually a few hundred to two thousand characters. Anthropic's servers generate it, so ",
-              b("a relay that swapped the model can't return one"),
-              ". The extension weighs this check at 25%, verifying that a signature is returned and its length is plausible (it does not verify it cryptographically). No signature, or an abnormal one, means it is not genuine Claude.",
             ],
           ],
         },
@@ -392,19 +342,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
               " are more trustworthy. Cheap relays are often watered down; the score matters more than the price.",
             ],
           ],
-          dev: [
-            [
-              "Look at four things: ① run full depth and see whether the thinking signature scores 100; ② check usage for foreign traces (e.g. ",
-              code("usage_source: anthropic"),
-              " in an OpenAI response means a wrapper); ③ compare input_tokens for the same prompt streamed vs non-streamed — they should be within 20%; ④ check message IDs follow the ",
-              code("msg_"),
-              " / ",
-              code("toolu_"),
-              " / ",
-              code("srvtoolu_"),
-              " prefixes — UUID-style IDs are a common sign of forgery.",
-            ],
-          ],
         },
         {
           q: ["How do I catch Kiro / Amazon Q posing as Claude?"],
@@ -419,13 +356,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
               " becomes the lie detector.",
             ],
           ],
-          dev: [
-            [
-              "Kiro and Amazon Q are Amazon's Claude stand-in gateways on AWS Bedrock's simplified interface, and responses ",
-              b("carry no thinking signature"),
-              ". The thinking-signature check scores 0, its 25% weight drops out, and the verdict is capped at \"suspected\" or \"clearly diluted\". If the self-introduction mentions Amazon Q / AWS / Bedrock / Kiro, that is also flagged as critical. The same applies to other Bedrock-routed relays.",
-            ],
-          ],
         },
         {
           q: ["Does the extension record my API key?"],
@@ -433,17 +363,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
             [
               b("It never uploads it"),
               ". Requests go straight from your browser to the relay, not through any third-party server. The key is used only for this run; it is stored in this computer's browser only if you tick \"Remember key\". Records show a masked version (like sk-y7xU••••••0h). The code is open source, so you can audit it.",
-            ],
-          ],
-          dev: [
-            [
-              "No. The extension page calls the relay directly with ",
-              code("fetch"),
-              ", and only asks for access to the one site you entered (",
-              code("optional_host_permissions"),
-              "). The key stays in memory by default; with \"Remember key\" it goes to ",
-              code("chrome.storage.local"),
-              ". History stores only the masked key (first 6 + last 2 characters). Full source is AGPL-3.0.",
             ],
           ],
         },
@@ -462,9 +381,9 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
       ", whether a relay passes GPT through for real or secretly forwards requests to a Claude / Gemini backend dressed up as OpenAI responses. Free, and it runs entirely in your own browser.",
     ],
     notice: {
-      title: "GPT‑6.2 Astra and GPT‑6.2 Sol checks are live",
-      body: "GPT‑6.2 Astra and GPT‑6.2 Sol are supported, covering responses, tool calls, structured output, stream consistency and token usage, with optional standard and extreme long-context checks. GPT‑6 function calling automatically goes through the Responses API; GPT‑6 Astra and the rest of the GPT‑6 family remain supported.",
-      cta: "Check GPT‑6.2 now",
+      title: "Now checking GPT‑6.2 Astra and Sol",
+      body: "GPT‑6.2 Astra and GPT‑6.2 Sol can now be checked: responses, tool calls, structured output, stream vs. non-stream consistency and token usage, plus an optional standard or extreme long-context check. If a relay requires GPT‑6 function calling to go through the Responses API, the extension switches over on its own. Older models such as GPT‑6 Astra are still supported.",
+      cta: "Check GPT‑6.2",
       model: "gpt-6.2-astra",
     },
     tier: {
@@ -477,7 +396,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
       { title: "Field differences", body: ["Records stream / non-stream consistency and the usage structure to spot common wrappers and protocol-adapter problems."] },
     ],
     faq: {
-      toggle: false,
       items: [
         {
           q: ["I'm paying for GPT — how do I know the relay didn't swap in a cheaper model?"],
@@ -524,9 +442,9 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
       " models. Free, and it runs entirely in your own browser.",
     ],
     notice: {
-      title: "Gemini 4 Neon and Hydrogen checks are live",
-      body: "Gemini 4 Neon and Hydrogen are supported, covering responses, function calls, structured output, stream consistency and token usage, with thinking models handled: probes leave room for thinking, so you can check a relay really serves the latest Gemini models.",
-      cta: "Check Neon now",
+      title: "Now checking Gemini 4 Neon and Hydrogen",
+      body: "Gemini 4 Neon and Hydrogen can now be checked: responses, function calls, structured output, stream consistency and token usage. Thinking models spend tokens before they answer, so the probes leave headroom for that rather than misreading a cut-off reply.",
+      cta: "Check Neon",
       model: "gemini-4-neon",
     },
     tier: {
@@ -545,7 +463,6 @@ const CONTENT_EN: Record<Protocol, PageContent> = {
       { title: "Usage fields", body: ["Checks that ", code("usage.prompt_tokens / completion_tokens / total_tokens"), " are consistent and that streaming ", code("include_usage"), " is passed through honestly."] },
     ],
     faq: {
-      toggle: false,
       items: [
         {
           q: ["Why do Gemini API relays often return model_not_found?"],

@@ -40,7 +40,7 @@ Chrome 打开 `chrome://extensions` → 打开「开发者模式」→「加载�
 
 报告页给出结论（未发现掺水 / 疑似掺水 / 明显掺水 / 检测无效）、逐项结果（点开看原始字段）、发现的问题和用量统计，「复制 JSON」可导出完整报告。
 
-界面支持中文和英文，右上角「中文 / EN」切换；第一次打开跟随浏览器语言，之后记住你的选择。
+界面支持中文和英文，右上角「中文 / EN」切换；默认英文，切换后会记住你的选择。
 
 检测记录保存在本机浏览器（`chrome.storage.local`，最多 200 条，Key 只存打码后的形式）。每个检测页下方显示该类的历史，「检测历史」页看全部，可以删除或清空。表单内容也记在本机；Key 只有勾选「记住 Key」才会保存。
 
@@ -75,7 +75,7 @@ npm run zip       # 打包成 codingpass-relay-check.zip
 
 ## 来源与许可证
 
-检测逻辑移植自开源项目 [Veridrop](https://github.com/canarybyte/veridrop)（AGPL-3.0），页面布局参照 [veridrop.app](https://veridrop.app)。本项目同样以 **AGPL-3.0-or-later** 发布，分发时须提供源码。
+检测逻辑、页面文案和样式移植自开源项目 [Veridrop](https://github.com/canarybyte/veridrop)（AGPL-3.0），新模型上线公告和国产模型检测是本项目自己写的。本项目同样以 **AGPL-3.0-or-later** 发布，分发时须提供源码。
 
 与原项目的差异：
 

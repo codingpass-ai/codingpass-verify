@@ -495,24 +495,13 @@ function featuresRow(items: Feature[]): HTMLElement {
 }
 
 function faqSection(faq: NonNullable<PageContent["faq"]>): HTMLElement {
-  const sec = h("section", { class: "faq", id: "faq", "data-mode": faq.toggle ? "layperson" : null });
+  const sec = h("section", { class: "faq", id: "faq" });
   const header = h("div", { class: "faq-header" }, h("h2", {}, tr("常见问题（精选）", "FAQ")));
-  if (faq.toggle) {
-    const btn = (mode: string, label: string) => {
-      const el = h("button", { type: "button", class: `faq-mode-btn${mode === "layperson" ? " faq-mode-active" : ""}`, "data-faq-mode": mode }, label);
-      el.addEventListener("click", () => {
-        sec.setAttribute("data-mode", mode);
-        for (const x of header.querySelectorAll(".faq-mode-btn")) x.classList.toggle("faq-mode-active", x === el);
-      });
-      return el;
-    };
-    header.append(h("div", { class: "faq-mode-toggle", role: "tablist", "aria-label": tr("选择回答风格", "Answer style") }, btn("layperson", tr("通俗解释", "Plain")), btn("developer", tr("开发者技术", "Technical"))));
-  }
+  if (faq.plainTag) header.append(h("div", { class: "faq-mode-tag" }, h("span", {}, tr("通俗解释", "Plain"))));
   sec.append(header);
   faq.items.forEach((item, i) => {
     const body = h("div", { class: "faq-body" });
-    for (const para of item.a) body.append(h("p", faq.toggle && item.dev ? { "data-mode": "layperson" } : {}, para));
-    if (faq.toggle && item.dev) for (const para of item.dev) body.append(h("p", { "data-mode": "developer" }, para));
+    for (const para of item.a) body.append(h("p", {}, para));
     sec.append(h("details", { class: "faq-item", open: i === 0 }, h("summary", {}, h("span", {}, item.q)), body));
   });
   if (faq.more) sec.append(h("p", { class: "faq-more" }, faq.more));
@@ -864,18 +853,17 @@ function applyChrome(): void {
   footer.replaceChildren(
     ...(lang() === "en"
       ? [
-          "Detection logic adapted from the open-source project ",
+          "Made by ",
+          link("https://codingpass.ai", "CodingPass.ai"),
+          " · Detection logic and page copy adapted from the open-source project ",
           link("https://github.com/canarybyte/veridrop", "Veridrop"),
-          " (canarybyte/veridrop, AGPL-3.0); page layout follows ",
-          link("https://veridrop.app", "veridrop.app"),
-          ". This extension is also open source under AGPL-3.0.",
+          " (canarybyte/veridrop, AGPL-3.0). This extension is also open source under AGPL-3.0.",
         ]
       : [
-          "检测逻辑基于开源项目 ",
+          link("https://codingpass.ai", "CodingPass.ai"),
+          " 出品 · 检测逻辑和页面文案基于开源项目 ",
           link("https://github.com/canarybyte/veridrop", "Veridrop"),
-          "（canarybyte/veridrop，AGPL-3.0）改写，页面布局参照 ",
-          link("https://veridrop.app", "veridrop.app"),
-          "。本插件同样以 AGPL-3.0 开源。",
+          "（canarybyte/veridrop，AGPL-3.0）改写。本插件同样以 AGPL-3.0 开源。",
         ]),
   );
   for (const b of document.querySelectorAll<HTMLButtonElement>("#lang-toggle button")) {
@@ -900,8 +888,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#lang-toggle butto
 void Promise.all([loadSettings<Partial<FormState>>("form", {}), loadSettings<Lang | null>("lang", null)]).then(([saved, savedLang]) => {
   form = { ...form, ...saved, models: { ...saved.models }, modes: { ...saved.modes }, official: { ...saved.official } };
   if (form.rememberKey && saved.apiKey) sessionKey = saved.apiKey;
-  // First run: follow the browser language.
-  setLang(savedLang ?? (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en"));
+  setLang(savedLang ?? "en");
   applyChrome();
   route();
 });
