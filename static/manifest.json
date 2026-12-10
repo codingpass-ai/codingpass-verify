@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CodingPass 中转站检测",
   "short_name": "CodingPass",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "检测 Claude / OpenAI / Gemini / 国产模型中转站是否掺水：冒牌模型、能力阉割、Token 虚报、上下文截断。Key 只在本机使用，检测记录只存在本机。",
   "minimum_chrome_version": "116",
   "icons": {
